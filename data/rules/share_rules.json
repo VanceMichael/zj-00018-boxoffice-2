@@ -1,0 +1,62 @@
+[
+    {
+        "film": "龙凤奇缘",
+        "special_fund_rate": 0.05,
+        "vat_rate": 0.0672,
+        "cinema_share": 0.50,
+        "theater_chain_share": 0.07,
+        "distributor_share": 0.15,
+        "producer_share": 0.28,
+        "minimum_price": 35.0,
+        "has_guarantee": true,
+        "guarantee_amount": 4800.0
+    },
+    {
+        "film": "星河迷航",
+        "special_fund_rate": 0.05,
+        "vat_rate": 0.0672,
+        "cinema_share": 0.52,
+        "theater_chain_share": 0.06,
+        "distributor_share": 0.12,
+        "producer_share": 0.30,
+        "minimum_price": 40.0,
+        "has_guarantee": false,
+        "guarantee_amount": 0.0
+    },
+    {
+        "film": "江南烟雨",
+        "special_fund_rate": 0.05,
+        "vat_rate": 0.0672,
+        "cinema_share": 0.48,
+        "theater_chain_share": 0.08,
+        "distributor_share": 0.14,
+        "producer_share": 0.30,
+        "minimum_price": 30.0,
+        "has_guarantee": true,
+        "guarantee_amount": 5000.0
+    },
+    {
+        "film": "极速营救",
+        "special_fund_rate": 0.05,
+        "vat_rate": 0.0672,
+        "cinema_share": 0.55,
+        "theater_chain_share": 0.05,
+        "distributor_share": 0.10,
+        "producer_share": 0.30,
+        "minimum_price": 25.0,
+        "has_guarantee": false,
+        "guarantee_amount": 0.0
+    },
+    {
+        "film": "童心未泯",
+        "special_fund_rate": 0.05,
+        "vat_rate": 0.0672,
+        "cinema_share": 0.50,
+        "theater_chain_share": 0.07,
+        "distributor_share": 0.13,
+        "producer_share": 0.30,
+        "minimum_price": 28.0,
+        "has_guarantee": true,
+        "guarantee_amount": 3800.0
+    }
+]
