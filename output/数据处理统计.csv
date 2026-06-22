@@ -1,56 +1,62 @@
 ﻿统计项,数值
-总记录数,800
-有效记录,750
+总记录数,1000
+有效记录,950
+  正场售票,616
+  预售售票,215
+    预售已转结,141
+    预售待结算,74
+  退票记录,119
+    跨日退款,35
 丢弃记录,50
 
 丢弃原因,数量
-"时间格式错误: invalid-date (文件:duanwu_with_errors.csv, 行:302)",1
-"出票数为负: -1 (文件:duanwu_with_errors.csv, 行:303)",1
-"出票数为负: -5 (文件:duanwu_with_errors.csv, 行:304)",1
-"票价为负: -27.76 (文件:duanwu_with_errors.csv, 行:305)",1
-"出票数为零 (文件:duanwu_with_errors.csv, 行:306)",1
-"影片未配置分账规则: 无名电影 (文件:duanwu_with_errors.csv, 行:307)",1
-"出票数为零 (文件:duanwu_with_errors.csv, 行:308)",1
-"数值格式错误 (文件:duanwu_with_errors.csv, 行:309)",1
-"数值格式错误 (文件:duanwu_with_errors.csv, 行:310)",1
-"时间格式错误: 2026/13/40 25:70:80 (文件:duanwu_with_errors.csv, 行:311)",1
-"影片未配置分账规则: 无名电影 (文件:duanwu_with_errors.csv, 行:312)",1
-"数值格式错误 (文件:duanwu_with_errors.csv, 行:313)",1
-"数值格式错误 (文件:duanwu_with_errors.csv, 行:314)",1
-"出票数为负: -2 (文件:duanwu_with_errors.csv, 行:315)",1
-"出票数为负: -5 (文件:duanwu_with_errors.csv, 行:316)",1
-"出票数为负: -3 (文件:duanwu_with_errors.csv, 行:317)",1
-"时间格式错误: 2026/13/40 25:70:80 (文件:duanwu_with_errors.csv, 行:318)",1
-"出票数为负: -2 (文件:duanwu_with_errors.csv, 行:319)",1
-"影片名称为空 (文件:duanwu_with_errors.csv, 行:320)",1
-"时间格式错误: 2026/13/40 25:70:80 (文件:duanwu_with_errors.csv, 行:321)",1
-"时间格式错误: 2026/13/40 25:70:80 (文件:duanwu_with_errors.csv, 行:322)",1
-"数值格式错误 (文件:duanwu_with_errors.csv, 行:323)",1
-"影片未配置分账规则: 无名电影 (文件:duanwu_with_errors.csv, 行:324)",1
-"时间格式错误: invalid-date (文件:duanwu_with_errors.csv, 行:325)",1
-"数值格式错误 (文件:duanwu_with_errors.csv, 行:326)",1
-"时间格式错误: 2026/13/40 25:70:80 (文件:duanwu_with_errors.csv, 行:327)",1
-"影片名称为空 (文件:duanwu_with_errors.csv, 行:328)",1
-"数值格式错误 (文件:duanwu_with_errors.csv, 行:329)",1
-"影片未配置分账规则: 无名电影 (文件:duanwu_with_errors.csv, 行:330)",1
-"时间格式错误: 2026/13/40 25:70:80 (文件:duanwu_with_errors.csv, 行:331)",1
-"影片名称为空 (文件:duanwu_with_errors.csv, 行:332)",1
-"影片名称为空 (文件:duanwu_with_errors.csv, 行:333)",1
-"出票数为零 (文件:duanwu_with_errors.csv, 行:334)",1
-"影片名称为空 (文件:duanwu_with_errors.csv, 行:335)",1
-"票价为负: -15.96 (文件:duanwu_with_errors.csv, 行:336)",1
-"出票数为负: -5 (文件:duanwu_with_errors.csv, 行:337)",1
-"影片名称为空 (文件:duanwu_with_errors.csv, 行:338)",1
-"影片名称为空 (文件:duanwu_with_errors.csv, 行:339)",1
-"数值格式错误 (文件:duanwu_with_errors.csv, 行:340)",1
-"时间格式错误: invalid-date (文件:duanwu_with_errors.csv, 行:341)",1
-"影片未配置分账规则: 无名电影 (文件:duanwu_with_errors.csv, 行:342)",1
-"时间格式错误: invalid-date (文件:duanwu_with_errors.csv, 行:343)",1
-"出票数为负: -5 (文件:duanwu_with_errors.csv, 行:344)",1
-"时间格式错误: invalid-date (文件:duanwu_with_errors.csv, 行:345)",1
-"时间格式错误: 2026/13/40 25:70:80 (文件:duanwu_with_errors.csv, 行:346)",1
-"影片未配置分账规则: 无名电影 (文件:duanwu_with_errors.csv, 行:347)",1
-"影片名称为空 (文件:duanwu_with_errors.csv, 行:348)",1
-"出票数为零 (文件:duanwu_with_errors.csv, 行:349)",1
-"时间格式错误: 2026/13/40 25:70:80 (文件:duanwu_with_errors.csv, 行:350)",1
-"时间格式错误: 2026/13/40 25:70:80 (文件:duanwu_with_errors.csv, 行:351)",1
+"出票数为零 (文件:duanwu_with_errors.csv, 行:402)",1
+"出票数为负: -1 (文件:duanwu_with_errors.csv, 行:403)",1
+"时间格式错误: invalid-date (文件:duanwu_with_errors.csv, 行:404)",1
+"出票数为零 (文件:duanwu_with_errors.csv, 行:405)",1
+"影片未配置分账规则: 无名电影 (文件:duanwu_with_errors.csv, 行:406)",1
+"数值格式错误 (文件:duanwu_with_errors.csv, 行:407)",1
+"票价为负: -24.62 (文件:duanwu_with_errors.csv, 行:408)",1
+"出票数为负: -2 (文件:duanwu_with_errors.csv, 行:409)",1
+"票价为负: -26.94 (文件:duanwu_with_errors.csv, 行:410)",1
+"时间格式错误: invalid-date (文件:duanwu_with_errors.csv, 行:411)",1
+"出票数为负: -3 (文件:duanwu_with_errors.csv, 行:412)",1
+"时间格式错误: invalid-date (文件:duanwu_with_errors.csv, 行:413)",1
+"数值格式错误 (文件:duanwu_with_errors.csv, 行:414)",1
+"出票数为零 (文件:duanwu_with_errors.csv, 行:415)",1
+"时间格式错误: 2026/13/40 25:70:80 (文件:duanwu_with_errors.csv, 行:416)",1
+"出票数为零 (文件:duanwu_with_errors.csv, 行:417)",1
+"出票数为零 (文件:duanwu_with_errors.csv, 行:418)",1
+"影片名称为空 (文件:duanwu_with_errors.csv, 行:419)",1
+"影片未配置分账规则: 无名电影 (文件:duanwu_with_errors.csv, 行:420)",1
+"票价为负: -32.11 (文件:duanwu_with_errors.csv, 行:421)",1
+"时间格式错误: invalid-date (文件:duanwu_with_errors.csv, 行:422)",1
+"时间格式错误: 2026/13/40 25:70:80 (文件:duanwu_with_errors.csv, 行:423)",1
+"出票数为负: -3 (文件:duanwu_with_errors.csv, 行:424)",1
+"影片名称为空 (文件:duanwu_with_errors.csv, 行:425)",1
+"影片未配置分账规则: 无名电影 (文件:duanwu_with_errors.csv, 行:426)",1
+"出票数为负: -3 (文件:duanwu_with_errors.csv, 行:427)",1
+"票价为负: -26.79 (文件:duanwu_with_errors.csv, 行:428)",1
+"票价为负: -38.03 (文件:duanwu_with_errors.csv, 行:429)",1
+"影片名称为空 (文件:duanwu_with_errors.csv, 行:430)",1
+"出票数为零 (文件:duanwu_with_errors.csv, 行:431)",1
+"时间格式错误: 2026/13/40 25:70:80 (文件:duanwu_with_errors.csv, 行:432)",1
+"影片名称为空 (文件:duanwu_with_errors.csv, 行:433)",1
+"出票数为零 (文件:duanwu_with_errors.csv, 行:434)",1
+"出票数为零 (文件:duanwu_with_errors.csv, 行:435)",1
+"出票数为零 (文件:duanwu_with_errors.csv, 行:436)",1
+"影片未配置分账规则: 无名电影 (文件:duanwu_with_errors.csv, 行:437)",1
+"时间格式错误: invalid-date (文件:duanwu_with_errors.csv, 行:438)",1
+"票价为负: -28.48 (文件:duanwu_with_errors.csv, 行:439)",1
+"出票数为负: -2 (文件:duanwu_with_errors.csv, 行:440)",1
+"影片未配置分账规则: 无名电影 (文件:duanwu_with_errors.csv, 行:441)",1
+"票价为负: -14.9 (文件:duanwu_with_errors.csv, 行:442)",1
+"数值格式错误 (文件:duanwu_with_errors.csv, 行:443)",1
+"票价为负: -21.0 (文件:duanwu_with_errors.csv, 行:444)",1
+"数值格式错误 (文件:duanwu_with_errors.csv, 行:445)",1
+"数值格式错误 (文件:duanwu_with_errors.csv, 行:446)",1
+"影片未配置分账规则: 无名电影 (文件:duanwu_with_errors.csv, 行:447)",1
+"数值格式错误 (文件:duanwu_with_errors.csv, 行:448)",1
+"影片未配置分账规则: 无名电影 (文件:duanwu_with_errors.csv, 行:449)",1
+"影片未配置分账规则: 无名电影 (文件:duanwu_with_errors.csv, 行:450)",1
+"影片未配置分账规则: 无名电影 (文件:duanwu_with_errors.csv, 行:451)",1

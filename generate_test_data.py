@@ -7,11 +7,11 @@ import os
 random.seed(42)
 
 FILMS = [
-    ("龙凤奇缘", 35.0, 55.0),
-    ("星河迷航", 40.0, 65.0),
-    ("江南烟雨", 30.0, 50.0),
-    ("极速营救", 25.0, 45.0),
-    ("童心未泯", 28.0, 48.0),
+    ("龙凤奇缘", "2026-06-10", 35.0, 55.0),
+    ("星河迷航", "2026-06-12", 40.0, 65.0),
+    ("江南烟雨", "2026-06-13", 30.0, 50.0),
+    ("极速营救", "2026-06-11", 25.0, 45.0),
+    ("童心未泯", "2026-06-10", 28.0, 48.0),
 ]
 
 CINEMAS = [
@@ -26,6 +26,7 @@ CINEMAS = [
 ]
 
 DATES = [
+    "2026-06-08", "2026-06-09",
     "2026-06-10", "2026-06-11", "2026-06-12",
     "2026-06-13", "2026-06-14", "2026-06-15", "2026-06-16",
 ]
@@ -36,18 +37,31 @@ TIMES = [
     "19:30:00", "20:15:00", "21:00:00", "22:30:00",
 ]
 
+SALE_TYPES = ["normal", "normal", "normal", "normal", "normal", "presale", "presale", "refund"]
+
 
 def generate_normal_records(count: int = 200):
     records = []
     for _ in range(count):
-        film, min_p, max_p = random.choice(FILMS)
+        film, release_date, min_p, max_p = random.choice(FILMS)
         cinema = random.choice(CINEMAS)
         date = random.choice(DATES)
         time = random.choice(TIMES)
         show_time = f"{date} {time}"
         ticket_price = round(random.uniform(min_p, max_p), 2)
         ticket_count = random.randint(1, 8)
-        records.append([film, cinema, show_time, ticket_price, ticket_count])
+        sale_type = random.choice(SALE_TYPES)
+
+        if sale_type == "presale":
+            release_dt = datetime.strptime(release_date, "%Y-%m-%d").date()
+            show_dt = datetime.strptime(date, "%Y-%m-%d").date()
+            if show_dt < release_dt - timedelta(days=3) or show_dt > release_dt + timedelta(days=5):
+                sale_type = "normal"
+
+        if sale_type == "refund":
+            ticket_count = random.randint(1, 3)
+
+        records.append([film, cinema, show_time, ticket_price, ticket_count, sale_type])
     return records
 
 
@@ -55,7 +69,7 @@ def generate_error_records(count: int = 50):
     records = []
     for _ in range(count):
         error_type = random.randint(0, 7)
-        film, min_p, max_p = random.choice(FILMS)
+        film, release_date, min_p, max_p = random.choice(FILMS)
         cinema = random.choice(CINEMAS)
         date = random.choice(DATES)
         time = random.choice(TIMES)
@@ -80,7 +94,7 @@ def generate_error_records(count: int = 50):
         elif error_type == 7:
             ticket_price = "abc"
 
-        records.append([film, cinema, show_time, ticket_price, ticket_count])
+        records.append([film, cinema, show_time, ticket_price, ticket_count, "normal"])
     return records
 
 
@@ -88,7 +102,7 @@ def write_csv(filepath, records):
     os.makedirs(os.path.dirname(filepath), exist_ok=True)
     with open(filepath, 'w', encoding='utf-8-sig', newline='') as f:
         writer = csv.writer(f)
-        writer.writerow(["影片", "影院", "场次时间", "票价", "出票张数"])
+        writer.writerow(["影片", "影院", "场次时间", "票价", "出票张数", "销售类型"])
         for r in records:
             writer.writerow(r)
 
@@ -96,9 +110,14 @@ def write_csv(filepath, records):
 if __name__ == "__main__":
     print("▶ 生成测试数据...")
 
-    normal_records = generate_normal_records(300)
+    normal_records = generate_normal_records(400)
     write_csv("data/sales/duanwu_normal.csv", normal_records)
     print(f"  ✓ 正常数据: data/sales/duanwu_normal.csv ({len(normal_records)} 条)")
+    presale_cnt = sum(1 for r in normal_records if r[5] == "presale")
+    refund_cnt = sum(1 for r in normal_records if r[5] == "refund")
+    print(f"    - 正场: {len(normal_records) - presale_cnt - refund_cnt} 条")
+    print(f"    - 预售: {presale_cnt} 条")
+    print(f"    - 退票: {refund_cnt} 条")
 
     error_records = generate_error_records(50)
     write_csv("data/sales/duanwu_with_errors.csv", normal_records + error_records)

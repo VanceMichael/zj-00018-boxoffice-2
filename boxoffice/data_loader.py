@@ -1,8 +1,8 @@
 import os
 import csv
-from datetime import datetime
+from datetime import datetime, date
 from typing import List, Optional, Tuple, Dict, Set
-from .models import SaleRecord, ProcessingStats, FilmShareRule
+from .models import SaleRecord, SaleType, ProcessingStats, FilmShareRule
 
 TIME_FORMATS = [
     "%Y-%m-%d %H:%M:%S",
@@ -22,6 +22,15 @@ def parse_time(time_str: str) -> Optional[datetime]:
         except ValueError:
             continue
     return None
+
+
+def parse_sale_type(type_str: str) -> SaleType:
+    type_str = (type_str or "").strip().lower()
+    if type_str in ("presale", "预售", "pre_sale", "pre"):
+        return SaleType.PRESALE
+    elif type_str in ("refund", "退票", "退款"):
+        return SaleType.REFUND
+    return SaleType.NORMAL
 
 
 def load_sales_data(
@@ -51,6 +60,13 @@ def load_sales_data(
                       date_start, date_end, records, stats)
 
     stats.valid_records = len(records)
+    for r in records:
+        if r.sale_type == SaleType.NORMAL:
+            stats.normal_records += 1
+        elif r.sale_type == SaleType.PRESALE:
+            stats.presale_records += 1
+        elif r.sale_type == SaleType.REFUND:
+            stats.refund_records += 1
     return records, stats
 
 
@@ -76,6 +92,7 @@ def _process_file(
             show_time_str = row.get('场次时间', '').strip()
             ticket_price_str = row.get('票价', '').strip()
             ticket_count_str = row.get('出票张数', '').strip()
+            sale_type_str = row.get('销售类型', '').strip()
 
             valid, reason = _validate_basic_fields(
                 film, cinema, show_time_str, ticket_price_str, ticket_count_str,
@@ -97,8 +114,10 @@ def _process_file(
                 stats.add_skip(f"数值格式错误 (文件:{filename}, 行:{row_num})")
                 continue
 
+            sale_type = parse_sale_type(sale_type_str)
+
             valid, reason = _validate_values(
-                ticket_price, ticket_count, film, show_time,
+                ticket_price, ticket_count, film, show_time, sale_type,
                 date_start, date_end, film_set, cinema_set,
                 row_num, filename, cinema
             )
@@ -113,6 +132,7 @@ def _process_file(
                 show_time=show_time,
                 ticket_price=ticket_price,
                 ticket_count=ticket_count,
+                sale_type=sale_type,
                 raw_line=raw_line,
                 source_file=filename,
                 row_number=row_num
@@ -142,16 +162,16 @@ def _validate_basic_fields(
 
 def _validate_values(
     ticket_price: float, ticket_count: int, film: str,
-    show_time: datetime, date_start: Optional[datetime],
-    date_end: Optional[datetime], film_set: Optional[Set[str]],
-    cinema_set: Optional[Set[str]], row_num: int, filename: str,
-    cinema: str
+    show_time: datetime, sale_type: SaleType,
+    date_start: Optional[datetime], date_end: Optional[datetime],
+    film_set: Optional[Set[str]], cinema_set: Optional[Set[str]],
+    row_num: int, filename: str, cinema: str
 ) -> Tuple[bool, Optional[str]]:
-    if ticket_price < 0:
+    if ticket_price < 0 and sale_type != SaleType.REFUND:
         return False, f"票价为负: {ticket_price} (文件:{filename}, 行:{row_num})"
     if ticket_count == 0:
         return False, f"出票数为零 (文件:{filename}, 行:{row_num})"
-    if ticket_count < 0:
+    if ticket_count < 0 and sale_type != SaleType.REFUND:
         return False, f"出票数为负: {ticket_count} (文件:{filename}, 行:{row_num})"
 
     if film_set and film not in film_set:
@@ -164,3 +184,23 @@ def _validate_values(
         return False, None
 
     return True, None
+
+
+def detect_cross_day_refunds(records: List[SaleRecord], stats: ProcessingStats, rules: Dict[str, FilmShareRule]) -> None:
+    normal_sales_by_film_cinema: Dict[Tuple[str, str], List[SaleRecord]] = {}
+    for r in records:
+        if r.sale_type != SaleType.REFUND:
+            key = (r.film, r.cinema)
+            if key not in normal_sales_by_film_cinema:
+                normal_sales_by_film_cinema[key] = []
+            normal_sales_by_film_cinema[key].append(r)
+
+    for r in records:
+        if r.sale_type != SaleType.REFUND:
+            continue
+        key = (r.film, r.cinema)
+        related = normal_sales_by_film_cinema.get(key, [])
+        if related:
+            show_dates = {s.show_time.date() for s in related}
+            if r.show_time.date() not in show_dates and len(show_dates) > 0:
+                stats.cross_day_refund_count += 1

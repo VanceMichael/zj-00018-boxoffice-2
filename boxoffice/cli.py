@@ -5,7 +5,7 @@ from typing import List, Optional
 import click
 
 from .models import load_rules
-from .data_loader import load_sales_data
+from .data_loader import load_sales_data, detect_cross_day_refunds
 from .accounting import (
     aggregate_by_cinema_film, apply_minimum_price,
     calculate_film_shares, calculate_party_summaries
@@ -60,6 +60,9 @@ def run(sales_dir, rules_file, output_dir, film, cinema, date_start, date_end, n
             sales_dir, rules, film_filter, cinema_filter, dt_start, dt_end
         )
         click.echo(f"  ✓ 共读取 {stats.total_records} 条记录，有效 {stats.valid_records} 条，丢弃 {stats.skipped_records} 条")
+        click.echo(f"  ✓ 正场 {stats.normal_records} 条，预售 {stats.presale_records} 条，退票 {stats.refund_records} 条")
+
+        detect_cross_day_refunds(records, stats, rules)
 
         if not records:
             click.echo("\n✗ 没有有效记录可处理，请检查过滤条件或数据文件")
@@ -68,13 +71,14 @@ def run(sales_dir, rules_file, output_dir, film, cinema, date_start, date_end, n
         click.echo("▶ 应用最低发行价调整")
         adjusted_records = apply_minimum_price(records, rules)
 
-        click.echo("▶ 按影院和影片汇总票房")
-        aggregation = aggregate_by_cinema_film(adjusted_records)
+        click.echo("▶ 按影院和影片汇总票房（区分预售/正场/退票）")
+        aggregation = aggregate_by_cinema_film(adjusted_records, rules, stats)
         click.echo(f"  ✓ 共 {len(aggregation)} 个(影片+影院)组合")
+        click.echo(f"  ✓ 预售已转结 {stats.presale_settled_count} 条，预售待结算 {stats.presale_pending_count} 条，跨日退款 {stats.cross_day_refund_count} 条")
 
-        click.echo("▶ 计算分账")
+        click.echo("▶ 计算分账（含预售转结和退款冲回）")
         film_summaries = calculate_film_shares(aggregation, rules, use_guarantee)
-        party_summaries = calculate_party_summaries(film_summaries)
+        party_summaries = calculate_party_summaries(film_summaries, aggregation)
 
         click.echo("\n")
         print_overview(
@@ -119,6 +123,7 @@ def check(sales_dir, rules_file):
 
         click.echo(f"▶ 检查售票流水: {sales_dir}")
         records, stats = load_sales_data(sales_dir, rules)
+        detect_cross_day_refunds(records, stats, rules)
 
         click.echo("\n" + "=" * 60)
         click.echo("  数 据 质 量 检 查 报 告")
@@ -126,6 +131,12 @@ def check(sales_dir, rules_file):
         click.echo()
         click.echo(f"总记录数: {stats.total_records}")
         click.echo(f"有效记录: {stats.valid_records}")
+        click.echo(f"  正场售票: {stats.normal_records}")
+        click.echo(f"  预售售票: {stats.presale_records}")
+        click.echo(f"    已转结: {stats.presale_settled_count}")
+        click.echo(f"    待结算: {stats.presale_pending_count}")
+        click.echo(f"  退票记录: {stats.refund_records}")
+        click.echo(f"    跨日退款: {stats.cross_day_refund_count}")
         click.echo(f"丢弃记录: {stats.skipped_records}")
 
         if stats.skip_reasons:
@@ -141,10 +152,19 @@ def check(sales_dir, rules_file):
         click.echo(f"涉及影片: {len(films)} 部 - {', '.join(sorted(films))}")
         click.echo(f"涉及影院: {len(cinemas)} 家 - {', '.join(sorted(cinemas))}")
 
+        normal_records = [r for r in records if not r.is_refund]
+        refund_records = [r for r in records if r.is_refund]
+        presale_records = [r for r in records if r.is_presale]
         total_amount = sum(r.gross_amount for r in records)
-        total_tickets = sum(r.ticket_count for r in records)
+        normal_amount = sum(r.gross_amount for r in normal_records)
+        presale_amount = sum(r.gross_amount for r in presale_records)
+        refund_amount = sum(r.gross_amount for r in refund_records)
+        total_tickets = sum(r.ticket_count for r in normal_records + presale_records) - sum(r.ticket_count for r in refund_records)
         click.echo(f"总票房: {total_amount:,.2f} 元")
-        click.echo(f"总出票: {total_tickets:,d} 张")
+        click.echo(f"  正场票房: {normal_amount:,.2f} 元")
+        click.echo(f"  预售票房: {presale_amount:,.2f} 元")
+        click.echo(f"  退票冲回: {refund_amount:,.2f} 元")
+        click.echo(f"净出票: {total_tickets:,d} 张")
 
     except FileNotFoundError as e:
         click.echo(f"\n✗ 错误: {e}", err=True)
@@ -170,13 +190,16 @@ def list(sales_dir, rules_file):
         rules = load_rules(rules_file)
         for film in sorted(rules.keys()):
             rule = rules[film]
+            release_info = ""
+            if rule.release_date:
+                release_info = f" [上映: {rule.release_date.strftime('%Y-%m-%d')}]"
             guarantee_info = ""
             if rule.has_guarantee:
                 guarantee_info = f" [保底: {rule.guarantee_amount:,.0f}元]"
             min_price_info = ""
             if rule.minimum_price > 0:
                 min_price_info = f" [最低价: {rule.minimum_price}元]"
-            click.echo(f"  ✓ {film} - 影院{rule.cinema_share*100:.0f}% / 院线{rule.theater_chain_share*100:.0f}% / 发行{rule.distributor_share*100:.0f}% / 制片{rule.producer_share*100:.0f}%{min_price_info}{guarantee_info}")
+            click.echo(f"  ✓ {film} - 影院{rule.cinema_share*100:.0f}% / 院线{rule.theater_chain_share*100:.0f}% / 发行{rule.distributor_share*100:.0f}% / 制片{rule.producer_share*100:.0f}%{release_info}{min_price_info}{guarantee_info}")
 
         click.echo("\n【售票流水包含的影片】")
         if os.path.isdir(sales_dir):
@@ -185,8 +208,13 @@ def list(sales_dir, rules_file):
             cinemas = sorted(set(r.cinema for r in records))
             for film in films:
                 film_records = [r for r in records if r.film == film]
-                total = sum(r.gross_amount for r in film_records)
-                click.echo(f"  {film} - {len(film_records)} 条记录, 票房 {total:,.2f} 元")
+                normal = [r for r in film_records if not r.is_refund and not r.is_presale]
+                presale = [r for r in film_records if r.is_presale]
+                refund = [r for r in film_records if r.is_refund]
+                normal_total = sum(r.gross_amount for r in normal)
+                presale_total = sum(r.gross_amount for r in presale)
+                refund_total = sum(r.gross_amount for r in refund)
+                click.echo(f"  {film} - {len(film_records)} 条记录, 正场{normal_total:,.2f}元 + 预售{presale_total:,.2f}元 + 退票{refund_total:,.2f}元")
             click.echo("\n【售票流水包含的影院】")
             for cinema in cinemas:
                 cinema_records = [r for r in records if r.cinema == cinema]
@@ -215,6 +243,8 @@ def validate_rules(rules_file):
         click.echo()
         for film, rule in sorted(rules.items()):
             click.echo(f"【{film}】")
+            if rule.release_date:
+                click.echo(f"  上映日期: {rule.release_date.strftime('%Y-%m-%d')}")
             click.echo(f"  专项基金: {rule.special_fund_rate*100:.2f}%")
             click.echo(f"  增值税: {rule.vat_rate*100:.2f}%")
             click.echo(f"  分账比例: 影院 {rule.cinema_share*100:.2f}% | 院线 {rule.theater_chain_share*100:.2f}% | 发行 {rule.distributor_share*100:.2f}% | 制片 {rule.producer_share*100:.2f}%")

@@ -1,6 +1,7 @@
 [
     {
         "film": "龙凤奇缘",
+        "release_date": "2026-06-10",
         "special_fund_rate": 0.05,
         "vat_rate": 0.0672,
         "cinema_share": 0.50,
@@ -13,6 +14,7 @@
     },
     {
         "film": "星河迷航",
+        "release_date": "2026-06-12",
         "special_fund_rate": 0.05,
         "vat_rate": 0.0672,
         "cinema_share": 0.52,
@@ -25,6 +27,7 @@
     },
     {
         "film": "江南烟雨",
+        "release_date": "2026-06-13",
         "special_fund_rate": 0.05,
         "vat_rate": 0.0672,
         "cinema_share": 0.48,
@@ -37,6 +40,7 @@
     },
     {
         "film": "极速营救",
+        "release_date": "2026-06-11",
         "special_fund_rate": 0.05,
         "vat_rate": 0.0672,
         "cinema_share": 0.55,
@@ -49,6 +53,7 @@
     },
     {
         "film": "童心未泯",
+        "release_date": "2026-06-10",
         "special_fund_rate": 0.05,
         "vat_rate": 0.0672,
         "cinema_share": 0.50,
